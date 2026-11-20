@@ -16,5 +16,8 @@
   },
   "peerDependencies": {
     "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "typecheck": "bun check"
   }
 }

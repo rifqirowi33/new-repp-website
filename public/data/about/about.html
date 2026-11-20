@@ -1,44 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon">
-    <title>Tentang REPP.MY.ID</title>
-    <link rel="stylesheet" href="/public/data/about/about.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="/public/assets/icon/tentangku_icon.png" />
+  <title>Tentang REPP.MY.ID</title>
+  <link rel="stylesheet" href="/public/data/about/about.css" />
 </head>
 <body>
-    <div class="title">
-        <div class="avatar">
-            <img src="/public/assets/char/char.png" alt="repp">
-        </div>
-        <div class="ballon">
-            <img src="/public/assets/dialog/ballon_comico.png">
-            <div class="frame">
-                <div id="dialog">
-                    <pre class="typing-animation"></pre>
-                </div>
-            </div>
-        </div>
+  <main class="about-shell">
+    <div class="about-top-bar" aria-hidden="true">
+      <span>SYS://ABOUT-REPP</span>
+      <div class="about-leds">
+        <span class="about-led"></span>
+        <span class="about-led warn"></span>
+        <span class="about-led off"></span>
+      </div>
     </div>
-    <div class="container">
-        <div class="leftBox">
-            <a id="hobbies" href="#" data-file="myhobbies.txt">- MY HOBBIES -</a>
-        </div>
-        <div class="midBox">
-            <a id="favourites" href="#" data-file="favourites.txt">- FAVOURITES -</a>
-        </div>
-        <div class="rightBox">
-            <a id="games" href="#" data-file="mygames.txt">- MY GAMES -</a>
-        </div>
-    </div>
-    
-    <footer>
-        <div class="copyright">
-            <p>-- COPYRIGHT (C) 2023 REPP. --</p>
-        </div>
-    </footer>
 
-    <script src="/public/data/about/about.js"></script>
+    <section class="title">
+      <div class="avatar">
+        <img src="/public/assets/char/char.png" alt="repp" />
+      </div>
+
+      <div class="ballon">
+        <div class="frame">
+          <div id="dialog">
+            <pre class="typing-animation"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="container" aria-label="Kategori Tentangku">
+      <div class="leftBox">
+        <a id="hobbies" href="#" data-file="myhobbies.txt">- MY HOBBIES -</a>
+      </div>
+      <div class="midBox">
+        <a id="favourites" href="#" data-file="favourites.txt">- FAVOURITES -</a>
+      </div>
+      <div class="rightBox">
+        <a id="games" href="#" data-file="mygames.txt">- MY GAMES -</a>
+      </div>
+    </nav>
+
+    <footer>
+      <div class="copyright">
+        <p>-- COPYRIGHT (C) 2023 REPP. --</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/public/data/about/about.js"></script>
 </body>
 </html>
