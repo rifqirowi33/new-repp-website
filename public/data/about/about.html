@@ -10,24 +10,23 @@
 </head>
 <body>
   <main class="about-shell">
-    <div class="about-top-bar" aria-hidden="true">
-      <span>SYS://ABOUT-REPP</span>
-      <div class="about-leds">
-        <span class="about-led"></span>
-        <span class="about-led warn"></span>
-        <span class="about-led off"></span>
-      </div>
-    </div>
-
-    <section class="title">
+    <section class="npc-stage" aria-label="Dialog REPP">
       <div class="avatar">
         <img src="/public/assets/char/char.png" alt="repp" />
       </div>
 
-      <div class="ballon">
-        <div class="frame">
-          <div id="dialog">
-            <pre class="typing-animation"></pre>
+      <div class="ballon-wrap">
+        <div class="ballon-pointer-border" aria-hidden="true">
+          <div class="ballon-pointer"></div>
+        </div>
+
+        <div class="ballon-border">
+          <div class="ballon">
+            <div class="frame">
+              <div id="dialog">
+                <pre class="typing-animation"></pre>
+              </div>
+            </div>
           </div>
         </div>
       </div>
