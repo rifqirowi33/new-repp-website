@@ -4070,3 +4070,35 @@
 2026-12-07 14:30:26 [INFO] [GET] /data/afkspecial.json
 2026-12-07 14:30:26 [INFO] [GET] /api/whoami
 2026-12-07 14:30:26 [INFO] [WHOAMI CHECK] Received sessionId: NO - Session will reset. Source: OTHER
+2026-12-07 14:57:01 [INFO] [FS DEBUG] PROJECT_ROOT: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website
+2026-12-07 14:57:01 [INFO] [FS DEBUG] PUBLIC_DIR: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\public
+2026-12-07 14:57:01 [INFO] [FS DEBUG] Path visitors.json: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\data\visitors.json
+2026-12-07 14:57:01 [INFO] [GET] /index.html
+2026-12-07 14:57:01 [INFO] [GET] /index.html
+2026-12-07 14:57:01 [INFO] [GET] /
+2026-12-07 14:57:01 [INFO] [GET] /
+2026-12-07 14:57:01 [INFO] [GET] /data/about/about.html
+2026-12-07 14:57:01 [INFO] [GET] /data/about/about.html
+2026-12-07 14:57:11 [INFO] [GET] /data/dialog.json
+2026-12-07 14:57:11 [INFO] [GET] /data/projects.json
+2026-12-07 14:57:11 [INFO] [GET] /data/quotes.json
+2026-12-07 14:57:11 [INFO] [GET] /data/afk.json
+2026-12-07 14:57:11 [INFO] [GET] /data/afkspecial.json
+2026-12-07 14:57:11 [INFO] [GET] /api/whoami
+2026-12-07 14:57:11 [INFO] [WHOAMI CHECK] Received sessionId: NO - Session will reset. Source: OTHER
+2026-12-07 15:00:57 [INFO] [FS DEBUG] PROJECT_ROOT: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\build
+2026-12-07 15:00:57 [INFO] [FS DEBUG] PUBLIC_DIR: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\public
+2026-12-07 15:00:57 [INFO] [FS DEBUG] Path visitors.json: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\build\data\visitors.json
+2026-12-07 15:00:57 [INFO] [GET] /index.html
+2026-12-07 15:00:57 [INFO] [GET] /index.html
+2026-12-07 15:00:57 [INFO] [GET] /
+2026-12-07 15:00:57 [INFO] [GET] /
+2026-12-07 15:00:57 [INFO] [GET] /data/about/about.html
+2026-12-07 15:00:57 [INFO] [GET] /data/about/about.html
+2026-12-07 15:01:08 [INFO] [GET] /data/dialog.json
+2026-12-07 15:01:08 [INFO] [GET] /data/projects.json
+2026-12-07 15:01:08 [INFO] [GET] /data/quotes.json
+2026-12-07 15:01:09 [INFO] [GET] /data/afk.json
+2026-12-07 15:01:09 [INFO] [GET] /data/afkspecial.json
+2026-12-07 15:01:09 [INFO] [GET] /api/whoami
+2026-12-07 15:01:09 [INFO] [WHOAMI CHECK] Received sessionId: NO - Session will reset. Source: OTHER
