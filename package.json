@@ -1,15 +1,6 @@
 {
   "name": "new-repp-website",
-  "dependencies": {
-    "@elysiajs/cors": "^1.4.0",
-    "@elysiajs/static": "^1.4.7",
-    "elysia": "^1.4.17",
-    "isbot": "^5.1.32",
-    "request-ip": "^3.3.0",
-    "ua-parser-js": "^2.0.6",
-  },
-  "private": true,
   "scripts": {
-    "typecheck": "bun check"
+    "start": "bun run dist/server.js"
   }
 }

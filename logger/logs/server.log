@@ -4016,3 +4016,41 @@
 2026-12-07 13:29:11 [INFO] [GET] / 
 2026-12-07 13:29:11 [INFO] [GET] /data/about/about.html 
 2026-12-07 13:29:11 [INFO] [GET] /data/about/about.html 
+2026-12-07 13:55:35 [INFO] [FS DEBUG] Path visitors.json: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\data\visitors.json 
+2026-12-07 13:55:35 [INFO] [GET] /index.html 
+2026-12-07 13:55:35 [INFO] [GET] /index.html 
+2026-12-07 13:55:35 [INFO] [GET] / 
+2026-12-07 13:55:35 [INFO] [GET] / 
+2026-12-07 13:55:35 [INFO] [GET] /data/about/about.html 
+2026-12-07 13:55:35 [INFO] [GET] /data/about/about.html 
+2026-12-07 14:14:44 [INFO] [FS DEBUG] Path visitors.json: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\data\visitors.json 
+2026-12-07 14:14:44 [INFO] [GET] /index.html 
+2026-12-07 14:14:44 [INFO] [GET] /index.html 
+2026-12-07 14:14:44 [INFO] [GET] / 
+2026-12-07 14:14:44 [INFO] [GET] / 
+2026-12-07 14:14:44 [INFO] [GET] /data/about/about.html 
+2026-12-07 14:14:44 [INFO] [GET] /data/about/about.html 
+2026-12-07 14:16:55 [INFO] [FS DEBUG] Path visitors.json: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\data\visitors.json 
+2026-12-07 14:16:55 [INFO] [GET] /index.html 
+2026-12-07 14:16:55 [INFO] [GET] /index.html 
+2026-12-07 14:16:55 [INFO] [GET] / 
+2026-12-07 14:16:55 [INFO] [GET] / 
+2026-12-07 14:16:55 [INFO] [GET] /data/about/about.html 
+2026-12-07 14:16:55 [INFO] [GET] /data/about/about.html 
+2026-12-07 14:17:21 [INFO] [FS DEBUG] Path visitors.json: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\dist\data\visitors.json 
+2026-12-07 14:23:05 [INFO] [FS DEBUG] PROJECT_ROOT: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website
+2026-12-07 14:23:05 [INFO] [FS DEBUG] PUBLIC_DIR: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\public
+2026-12-07 14:23:05 [INFO] [FS DEBUG] Path visitors.json: C:\Users\rifqi\Documents\PROJEK\PRIBADI\WEB\new-repp-website\data\visitors.json
+2026-12-07 14:23:05 [INFO] [GET] /index.html
+2026-12-07 14:23:05 [INFO] [GET] /index.html
+2026-12-07 14:23:05 [INFO] [GET] /
+2026-12-07 14:23:05 [INFO] [GET] /
+2026-12-07 14:23:05 [INFO] [GET] /data/about/about.html
+2026-12-07 14:23:05 [INFO] [GET] /data/about/about.html
+2026-12-07 14:23:18 [INFO] [GET] /data/dialog.json
+2026-12-07 14:23:18 [INFO] [GET] /data/projects.json
+2026-12-07 14:23:18 [INFO] [GET] /data/quotes.json
+2026-12-07 14:23:18 [INFO] [GET] /data/afk.json
+2026-12-07 14:23:18 [INFO] [GET] /data/afkspecial.json
+2026-12-07 14:23:19 [INFO] [GET] /api/whoami
+2026-12-07 14:23:19 [INFO] [WHOAMI CHECK] Received sessionId: NO - Session will reset. Source: OTHER
