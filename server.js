@@ -1,123 +1,84 @@
 import { Elysia } from "elysia";
-import path from "node:path";
-import fs from "node:fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import fs from "fs";
 import { cors } from "@elysiajs/cors";
 import { staticPlugin } from "@elysiajs/static";
 import { UAParser } from "ua-parser-js";
-import { randomUUID } from "node:crypto";
+import { randomUUID } from "crypto";
 import logger from "./logger/logger.js";
 
-// Deteksi root proyek: jika file berjalan dari dalam folder `dist/`, naik 1 tingkat
-const baseDir = import.meta.dir ?? process.cwd();
-const PROJECT_ROOT =
-  path.basename(baseDir) === "dist" ? path.resolve(baseDir, "..") : baseDir;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT || 3333);
 
-const PUBLIC_DIR = fs.existsSync(path.join(PROJECT_ROOT, "public"))
-  ? path.join(PROJECT_ROOT, "public")
-  : path.resolve(process.cwd(), "public");
+const PUBLIC_DATA_DIR = path.join(__dirname, "public", "data");
 
-const DATA_DIR = path.join(PROJECT_ROOT, "data");
-const VIS_PATH = path.join(DATA_DIR, "visitors.json");
-const PORT = Number(process.env.PORT) || 3333;
-const HOST = process.env.HOST || "0.0.0.0";
+// Konfigurasi Kurir CRUD sebagai sumber data utama (SQLite)
+const COURIER_URL = process.env.COURIER_URL || "http://127.0.0.1:4100";
+const COURIER_KEY = process.env.COURIER_KEY || "ganti_kunci_kurir_lokal";
 
-const safeLog = {
-  info: (msg, meta) => {
-    try {
-      logger.info(msg, meta);
-    } catch {
-      console.log(msg, meta ?? "");
-    }
-  },
-  warn: (msg, meta) => {
-    try {
-      logger.warn(msg, meta);
-    } catch {
-      console.warn(msg, meta ?? "");
-    }
-  },
-  error: (msg, meta) => {
-    try {
-      logger.error(msg, meta);
-    } catch {
-      console.error(msg, meta ?? "");
-    }
-  },
+const ALLOWED_DIALOG_FILES = {
+  dialog: "dialog.json",
+  tentang: "dialog_tentang.json",
+  proyek: "dialog_proyek.json",
+  afk: "afk.json",
+  afkspecial: "afkspecial.json",
+  quotes: "quotes.json",
+  projects: "projects.json",
 };
 
-// Pastikan direktori dan file ada saat startup (aman untuk proot)
-try {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(VIS_PATH)) {
-    fs.writeFileSync(VIS_PATH, "{}", "utf-8");
+// --- UTILITY: Komunikasi ke Kurir CRUD ---
+async function callCourier(endpoint, method = "GET", body = null) {
+  try {
+    const res = await fetch(`${COURIER_URL}${endpoint}`, {
+      method,
+      headers: {
+        "x-courier-key": COURIER_KEY,
+        ...(body !== null ? { "Content-Type": "application/json" } : {}),
+      },
+      ...(body !== null ? { body: JSON.stringify(body) } : {}),
+    });
+
+    if (!res.ok) {
+      logger.warn(`[COURIER HTTP ${res.status}] ${method} ${endpoint}`);
+      return null;
+    }
+
+    return await res.json();
+  } catch (err) {
+    logger.warn(`[COURIER UNREACHABLE] ${method} ${endpoint}: ${err.message}`);
+    return null;
   }
-} catch (err) {
-  safeLog.error(`[STARTUP FS ERROR] Gagal menyiapkan ${DATA_DIR}: ${err.message}`);
 }
 
-safeLog.info(`[FS DEBUG] PROJECT_ROOT: ${PROJECT_ROOT}`);
-safeLog.info(`[FS DEBUG] PUBLIC_DIR: ${PUBLIC_DIR}`);
-safeLog.info(`[FS DEBUG] Path visitors.json: ${VIS_PATH}`);
-
-// --- UTILITY: Read/Write Visitors ---
-
-const readVisitors = () => {
-  try {
-    if (!fs.existsSync(VIS_PATH)) return {};
-    const content = fs.readFileSync(VIS_PATH, "utf-8");
-    if (!content.trim()) return {};
-    return JSON.parse(content);
-  } catch (e) {
-    safeLog.error(`[FATAL READ ERROR] Gagal membaca atau mem-parsing ${VIS_PATH}.`, e);
-    return {};
+async function getVisitorsFromCourier() {
+  const res = await callCourier("/crud/repp/visitors", "GET");
+  if (res?.ok && res.data && typeof res.data === "object") {
+    return res.data;
   }
-};
+  return {};
+}
 
-const formatVisitorsJSON = (data) => {
-  const entries = Object.entries(data);
-
-  if (entries.length === 0) {
-    return "{}";
-  }
-
-  const formattedEntries = entries.map(([sessionId, visitorData]) => {
-    const visitorJSON = JSON.stringify(visitorData, null, 4)
-      .split("\n")
-      .map((line) => "    " + line)
-      .join("\n");
-
-    return `  "${sessionId}": ${visitorJSON.trim()}`;
+async function upsertVisitorToCourier(sessionId, payload) {
+  return await callCourier("/crud/repp/visitors", "POST", {
+    sessionId,
+    ...payload,
   });
+}
 
-  return "{\n" + formattedEntries.join(",\n\n") + "\n}";
-};
+async function updateVisitorToCourier(sessionId, payload) {
+  return await callCourier("/crud/repp/visitors", "PUT", {
+    sessionId,
+    ...payload,
+  });
+}
 
-const writeVisitors = async (data) => {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    safeLog.info(
-      `[FS ACTION] Mencoba menulis ${Object.keys(data).length} sesi ke visitors.json (FORCE SYNC WRITE)...`
-    );
-
-    const jsonString = formatVisitorsJSON(data);
-    fs.writeFileSync(VIS_PATH, jsonString, "utf-8");
-
-    const confirmationRead = fs.readFileSync(VIS_PATH, "utf-8");
-    const writtenLength = confirmationRead.length;
-
-    safeLog.info(
-      `[FS SUCCESS] visitors.json berhasil diupdate. (Panjang file SYNC terkonfirmasi: ${writtenLength} byte)`
-    );
-
-    if (writtenLength <= 2) {
-      safeLog.error(
-        `[CRITICAL DIAGNOSTIC] Panjang file hanya ${writtenLength} byte. Cek izin atau path.`
-      );
-    }
-  } catch (e) {
-    safeLog.error(`[FATAL SYNC WRITE ERROR] Gagal menulis ke ${VIS_PATH}: ${e.message}`);
-  }
-};
+function readLocalDialogFallback(filename) {
+  const localPath = path.join(PUBLIC_DATA_DIR, filename);
+  if (!fs.existsSync(localPath)) return null;
+  const raw = fs.readFileSync(localPath, "utf-8");
+  return raw.trim() ? JSON.parse(raw) : null;
+}
 
 // --- SIMPLE RATE LIMITER ---
 const rateLimitStore = new Map();
@@ -128,7 +89,12 @@ function checkRateLimit(ip) {
   const now = Date.now();
   const record = rateLimitStore.get(ip);
 
-  if (!record || now > record.resetTime) {
+  if (!record) {
+    rateLimitStore.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
+    return { allowed: true, remaining: RATE_LIMIT_MAX - 1 };
+  }
+
+  if (now > record.resetTime) {
     rateLimitStore.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
     return { allowed: true, remaining: RATE_LIMIT_MAX - 1 };
   }
@@ -143,6 +109,7 @@ function checkRateLimit(ip) {
 
 // --- INITIALIZE ELYSIA APP ---
 const app = new Elysia()
+  // Decorator to get real IP
   .derive(({ request }) => {
     const forwarded = request.headers.get("x-forwarded-for");
     const ip = forwarded
@@ -151,12 +118,15 @@ const app = new Elysia()
     return { ip };
   })
 
+  // Fungsi derive untuk mengambil Session ID dari Query Parameter, Header, atau Cookie
   .derive(({ request, cookie }) => {
     let sessionId = null;
     const url = new URL(request.url);
 
+    // 1. Prioritas Utama: Query Parameter
     sessionId = url.searchParams.get("sessionId");
 
+    // 2. Fallback: Authorization Header
     if (!sessionId) {
       const authHeader = request.headers.get("Authorization");
       if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -164,6 +134,7 @@ const app = new Elysia()
       }
     }
 
+    // 3. Fallback Terakhir: Cookie lama (Hanya untuk backward compatibility)
     if (!sessionId) {
       sessionId = cookie.sessionId?.value;
     }
@@ -171,6 +142,7 @@ const app = new Elysia()
     return { extractedSessionId: sessionId };
   })
 
+  // CORS
   .use(
     cors({
       origin: true,
@@ -178,6 +150,7 @@ const app = new Elysia()
     })
   )
 
+  // Rate Limiter Hook
   .onBeforeHandle(({ ip, set }) => {
     const result = checkRateLimit(ip);
 
@@ -192,10 +165,12 @@ const app = new Elysia()
     }
   })
 
+  // Request Logger
   .onRequest(({ request }) => {
-    safeLog.info(`[${request.method}] ${new URL(request.url).pathname}`);
+    logger.info(`[${request.method}] ${new URL(request.url).pathname}`);
   })
 
+  // Cache Control for JS and HTML
   .onBeforeHandle(({ request, set }) => {
     const url = new URL(request.url);
     if (url.pathname.endsWith(".js") || url.pathname.endsWith(".html")) {
@@ -203,13 +178,41 @@ const app = new Elysia()
     }
   })
 
+  // Static Files
   .use(
     staticPlugin({
-      assets: PUBLIC_DIR,
+      assets: path.join(__dirname, "public"),
       prefix: "/",
     })
   )
 
+  // GET /api/dialogs?type=dialog|tentang|proyek|afk|afkspecial|quotes|projects
+  .get("/api/dialogs", async ({ query, set }) => {
+    const typeKey = String(query?.type || "dialog").toLowerCase();
+    const filename = ALLOWED_DIALOG_FILES[typeKey];
+
+    if (!filename) {
+      set.status = 400;
+      return { ok: false, error: "Tipe dialog tidak dikenal" };
+    }
+
+    const courierRes = await callCourier(
+      `/crud/repp/dialogs?file=${encodeURIComponent(filename)}`
+    );
+    if (courierRes?.ok && courierRes.data !== undefined && courierRes.data !== null) {
+      return courierRes.data;
+    }
+
+    const fallbackData = readLocalDialogFallback(filename);
+    if (fallbackData !== null) {
+      return fallbackData;
+    }
+
+    set.status = 404;
+    return { ok: false, error: `Data ${filename} tidak ditemukan` };
+  })
+
+  // POST /api/visit
   .post("/api/visit", async ({ body, cookie, set, ip, request, extractedSessionId }) => {
     const name = body?.name;
 
@@ -218,11 +221,11 @@ const app = new Elysia()
       return { error: "name required" };
     }
 
+    const visitors = await getVisitorsFromCourier();
     let sessionId = extractedSessionId;
-    const visitors = readVisitors();
-    const isExistingSession = !!visitors[sessionId];
+    const isExistingSession = Boolean(sessionId && visitors[sessionId]);
 
-    if (!sessionId || !isExistingSession) {
+    if (!isExistingSession) {
       sessionId = randomUUID();
     }
 
@@ -238,24 +241,21 @@ const app = new Elysia()
       coords = "",
       maps = "";
     try {
-      const geo = await fetch(`https://ipwho.is/${ip}`, {
-        signal: AbortSignal.timeout(3000),
-      }).then((r) => r.json());
-
+      const geo = await fetch(`https://ipwho.is/${ip}`).then((r) => r.json());
       if (geo && geo.success) {
         location = `${geo.city}, ${geo.region}, ${geo.country}`;
         coords = `${geo.latitude},${geo.longitude}`;
         maps = `https://www.google.com/maps?q=${coords}`;
       }
-    } catch {
-      safeLog.warn("ipwho.is failed", { ip });
+    } catch (_err) {
+      logger.warn("ipwho.is failed", { ip });
     }
 
     const visitorData = {
       ip,
-      name,
-      timestamp: now,
-      seenIntro: visitors[sessionId]?.seenIntro ?? true,
+      name: String(name).trim(),
+      timestamp: isExistingSession ? visitors[sessionId].timestamp : now,
+      seenIntro: isExistingSession ? Boolean(visitors[sessionId].seenIntro) : true,
       location,
       coords,
       maps,
@@ -264,15 +264,19 @@ const app = new Elysia()
       device,
     };
 
-    visitors[sessionId] = visitorData;
-    await writeVisitors(visitors);
-
-    if (isExistingSession) {
-      safeLog.info(`[REVISIT - Session] ${sessionId} -> "${name}"`);
-    } else {
-      safeLog.info(`[VISIT - Session] ${sessionId} -> "${name}"`);
+    const savedRes = await upsertVisitorToCourier(sessionId, visitorData);
+    if (!savedRes?.ok) {
+      set.status = 502;
+      return { ok: false, error: "Gagal menyimpan data pengunjung ke database via kurir" };
     }
 
+    if (isExistingSession) {
+      logger.info(`[REVISIT - Session] ${sessionId} -> "${visitorData.name}"`);
+    } else {
+      logger.info(`[VISIT - Session] ${sessionId} -> "${visitorData.name}"`);
+    }
+
+    // Hapus Cookie lama (Hanya untuk cleanup)
     if (cookie.sessionId) cookie.sessionId.maxAge = -1;
     if (cookie.name) cookie.name.maxAge = -1;
     if (cookie.seenIntro) cookie.seenIntro.maxAge = -1;
@@ -280,9 +284,10 @@ const app = new Elysia()
     return { ok: true, sessionId };
   })
 
-  .get("/api/whoami", ({ extractedSessionId, cookie, request }) => {
+  // GET /api/whoami
+  .get("/api/whoami", async ({ extractedSessionId, cookie, request }) => {
     const url = new URL(request.url);
-    safeLog.info(
+    logger.info(
       `[WHOAMI CHECK] Received sessionId: ${
         extractedSessionId ? extractedSessionId : "NO - Session will reset"
       }. Source: ${url.searchParams.has("sessionId") ? "QUERY_PARAM" : "OTHER"}`
@@ -292,14 +297,14 @@ const app = new Elysia()
       return { name: null, seenIntro: false };
     }
 
-    const visitors = readVisitors();
+    const visitors = await getVisitorsFromCourier();
     const user = visitors[extractedSessionId];
 
     if (!user) {
       if (cookie.sessionId?.value === extractedSessionId) {
         cookie.sessionId = { maxAge: -1 };
-        safeLog.warn(
-          `[STALE COOKIE] Session ID ${extractedSessionId} tidak ditemukan di server. Cookie dihapus.`
+        logger.warn(
+          `[STALE COOKIE] Session ID ${extractedSessionId} tidak ditemukan di database. Cookie dihapus.`
         );
       }
       return { name: null, seenIntro: false };
@@ -307,11 +312,12 @@ const app = new Elysia()
 
     return {
       name: user.name,
-      seenIntro: user.seenIntro,
+      seenIntro: Boolean(user.seenIntro),
       location: user.location,
     };
   })
 
+  // POST /api/introDone
   .post("/api/introDone", async ({ extractedSessionId }) => {
     const sessionId = extractedSessionId;
 
@@ -319,22 +325,27 @@ const app = new Elysia()
       return { ok: false, error: "No session ID found" };
     }
 
-    const visitors = readVisitors();
+    const visitors = await getVisitorsFromCourier();
     const v = visitors[sessionId];
 
     if (v) {
-      v.seenIntro = true;
-      await writeVisitors(visitors);
-      safeLog.info(`[INTRO DONE] Session ${sessionId}`);
+      await updateVisitorToCourier(sessionId, {
+        name: v.name,
+        seenIntro: true,
+        location: v.location,
+      });
+      logger.info(`[INTRO DONE] Session ${sessionId}`);
     }
 
     return { ok: true };
   })
 
+  // POST /
   .post("/", () => {
     return { message: "POST request berhasil" };
   })
 
-  .listen({ hostname: HOST, port: PORT });
+  // Start Server
+  .listen(PORT);
 
-console.log(`Server berjalan pada http://${HOST}:${PORT}`);
+console.log(`Server berjalan pada http://localhost:${PORT}`);

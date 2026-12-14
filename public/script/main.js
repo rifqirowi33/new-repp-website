@@ -21,10 +21,10 @@ let tentangBtns = [], tentangIdx = 0;
 let projects=[];
 async function loadProjects(){
   try{
-    const r=await fetch(`/data/projects.json?t=${Date.now()}`);
+    const r=await fetch("/api/dialogs?type=projects",{cache:"no-store"});
     projects=await r.json();
   }catch(e){
-    console.warn("projects.json gagal:",e);
+    console.warn("projects gagal:",e);
     projects=[];
   }
 }
@@ -34,10 +34,10 @@ let afkDialog = [], afkQuotes = [];
 let afkSpecial = [];
 async function loadDialogGlobal(){
   try{
-    const r=await fetch(`/data/dialog.json?t=${Date.now()}`);
+    const r=await fetch("/api/dialogs?type=dialog",{cache:"no-store"});
     dialogGlobal=await r.json();
   }catch(e){
-    console.warn("dialog.json gagal:",e);
+    console.warn("dialog gagal:",e);
     dialogGlobal={
       firstVisit:["Halo!","<askName> Siapa namamu?>"],
       guest     :["Halo tamu!","Silahkan pilih!"],
@@ -48,34 +48,36 @@ async function loadDialogGlobal(){
 }
 async function loadDialogProyek(){
   try{
-    const r=await fetch(`/data/dialog_proyek.json?t=${Date.now()}`);
+    const r=await fetch("/api/dialogs?type=proyek",{cache:"no-store"});
     dialogProyek=await r.json();
   }catch(e){
-    console.warn("dialog_proyek.json gagal:",e);
+    console.warn("dialog_proyek gagal:",e);
     dialogProyek={};
   }
 }
 
 async function loadDialogTentangku(){
   try{
-    const r=await fetch(`/data/dialog_tentang.json?t=${Date.now()}`);
+    const r=await fetch("/api/dialogs?type=tentang",{cache:"no-store"});
     dialogTentangku=await r.json();
   }catch(e){
-    console.warn("dialog_tentang.json gagal:",e);
+    console.warn("dialog_tentang gagal:",e);
     dialogTentangku={ intro:["Kamu ingin berkenalan dengan penciptaku ya?"], choices:{yes:"Boleh",no:"Ngga dulu"}, reject:["Ohh, kamu tidak tertarik ya?","atau mungkin kamu ingin mengetahui hal yang lain?","Silahkan pilih!"], expand:["Halo <askName>, aku REPP!","Di sini kamu bisa tahu lebih banyak tentangku."] };
   }
 }
 
 async function loadAFKDialog(){
   try{
-    const quotes = await fetch(`/data/quotes.json?t=${Date.now()}`).then(r=>r.json());
-    const dialog = await fetch(`/data/afk.json?t=${Date.now()}`).then(r=>r.json());
-    const special = await fetch(`/data/afkspecial.json?t=${Date.now()}`).then(r=>r.json());
+    const [quotes, dialog, special] = await Promise.all([
+      fetch("/api/dialogs?type=quotes",{cache:"no-store"}).then(r=>r.json()),
+      fetch("/api/dialogs?type=afk",{cache:"no-store"}).then(r=>r.json()),
+      fetch("/api/dialogs?type=afkspecial",{cache:"no-store"}).then(r=>r.json()),
+    ]);
     afkQuotes = quotes;
     afkDialog = dialog;
     afkSpecial = special;
   }catch(e){
-    console.warn("quotes.json / afk.json gagal:",e);
+    console.warn("quotes / afk gagal:",e);
     afkQuotes = ["Setiap baris kode yang dibuat dengan tulus adalah langkah kecil menuju perubahan besar."];
     afkDialog = ["...sedang tidak aktif..."];
     afkSpecial = ["..."];
@@ -106,7 +108,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   let savedName = getCookie("name");
   let seenIntro = getCookie("seenIntro")==="true";
   if(!savedName || !seenIntro){
-    const who = await fetch("/api/whoami").then(r=>r.json()).catch(()=>({}));
+    const who = await fetch("/api/whoami",{cache:"no-store"}).then(r=>r.json()).catch(()=>({}));
     savedName = savedName || who.name || null;
     seenIntro = seenIntro || !!who.seenIntro;
   }
@@ -163,7 +165,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
 
     if (afkMode) {
       const isQuotes = afkQuotes.includes(currentAFKLine);
-      const delayBaris = isAFKQuotes ? 5000 : 2000;
+      const delayBaris = isQuotes ? 5000 : 2000;
       
       setTimeout(() => {
         idx++;
@@ -679,7 +681,7 @@ function checkAFK() {
 
   if (!afkMode && afkDuration > AFK_SPECIAL_DELAY && savedName && !specialAFKTriggered) {
     specialAFKTriggered = true;
-    fetch("/api/whoami")
+    fetch("/api/whoami",{cache:"no-store"})
       .then(r => r.json())
       .then(data => {
         const loc = data.location || "tempatmu";
